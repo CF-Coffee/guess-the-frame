@@ -62,10 +62,31 @@
     }
 
     body > header,
-    body > main,
-    body > div:not(#sumieBackdrop):not(#goldDustLayer) {
+    body > main {
       position: relative;
       z-index: 3;
+    }
+
+    .modal-overlay {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 1000 !important;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(5, 6, 8, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 1rem;
+    }
+    .modal-overlay.is-open {
+      display: flex !important;
+    }
+    #dbModal.modal-overlay {
+      z-index: 1010 !important;
+    }
+    #frameLightbox.modal-overlay {
+      z-index: 1020 !important;
     }
 
     .font-serif-title {
@@ -670,9 +691,9 @@
 
   <!-- ==================== TOP LACQUER HUD NAVIGATION HEADER ==================== -->
   <header class="sticky top-0 z-30 border-b border-[#D4AF37]/25 bg-[#0B0C0E]/92 backdrop-blur-md">
-    <div class="mx-auto flex max-w-4xl flex-nowrap items-center justify-between gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 sm:py-2.5 overflow-x-clip">
-      <!-- Left: Brand + Compact Best Record -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 min-w-0">
+    <div class="mx-auto flex max-w-4xl flex-nowrap items-center justify-between gap-2 px-3 sm:px-4 py-2 sm:py-2.5 overflow-x-clip">
+      <!-- Left: Brand + Best Score & Best Streak for active difficulty -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
         <button id="brandHomeBtn" type="button" class="flex items-center gap-2 sm:gap-2.5 text-left group focus:outline-none shrink-0">
           <div class="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-[5px] border border-[#D4AF37]/60 bg-[#C82333] text-[#F4EFE6] shadow-md group-hover:border-[#E5C158] transition-colors">
             <span class="font-jp-serif text-sm font-extrabold leading-none">影</span>
@@ -686,17 +707,27 @@
           </div>
         </button>
 
-        <div id="headerStartRecord" class="flex items-center gap-1.5 sm:gap-2 rounded-[5px] border border-[#D4AF37]/30 bg-[#111318] px-2 sm:px-2.5 py-1 sm:py-1.5 shrink-0">
-          <span class="text-[11px] sm:text-xs text-[#D4AF37]">◆</span>
-          <div class="leading-none">
-            <div data-i18n="hudRecordLabel" class="hud-micro-label">РЕКОРД</div>
-            <div id="headerBestVal" class="font-serif-title text-sm font-bold text-[#E5C158] mt-0.5">0</div>
+        <div id="headerStartRecord" class="flex items-center gap-2 rounded-[5px] border border-[#D4AF37]/30 bg-[#111318] px-2.5 py-1.5 shrink-0">
+          <div class="flex items-center gap-1.5 leading-none">
+            <span class="text-[11px] text-[#D4AF37]">◆</span>
+            <div>
+              <div data-i18n="hudRecordLabel" class="hud-micro-label">РЕКОРД</div>
+              <div id="headerBestVal" class="font-serif-title text-sm font-bold text-[#E5C158] mt-0.5">0</div>
+            </div>
+          </div>
+          <div class="h-5 w-[1px] bg-[#D4AF37]/25"></div>
+          <div class="flex items-center gap-1 leading-none">
+            <span class="text-xs" aria-hidden="true">🔥</span>
+            <div>
+              <div data-i18n="hudStreakLabel" class="hud-micro-label">СТРИК</div>
+              <div id="headerBestStreakVal" class="font-mono-tech text-xs sm:text-sm font-bold text-[#F4EFE6] mt-0.5">0</div>
+            </div>
           </div>
         </div>
       </div>
 
       <!-- Live HUD during Solo gameplay -->
-      <div id="headerHud" class="hidden flex-1 min-w-0 items-center justify-between gap-1 sm:gap-2.5 px-1 sm:px-2">
+      <div id="headerHud" class="hidden flex-1 min-w-0 items-center justify-between gap-1.5 sm:gap-2.5 px-1 sm:px-2">
         <div class="flex items-center gap-1.5 sm:gap-2.5 rounded-[5px] border border-[#D4AF37]/30 bg-[#111318] px-2 sm:px-2.5 py-1 sm:py-1.5 shrink-0">
           <div class="leading-none">
             <div data-i18n="hudScoreLabel" class="hud-micro-label">СЧЁТ</div>
@@ -736,26 +767,12 @@
         </div>
       </div>
 
-      <!-- Right Controls: Language + Sound + Settings -->
-      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+      <!-- Right Controls: Compact Language Square + Settings Gear -->
+      <div class="flex items-center gap-1.5 shrink-0">
         <button id="langToggleBtn" type="button" title="Switch Language (RU / EN)" class="lacquer-icon-btn inline-flex h-8 sm:h-9 min-w-[34px] sm:min-w-[38px] items-center justify-center px-1.5 sm:px-2 font-mono-tech text-[11px] sm:text-xs font-bold">
           EN
         </button>
-
-        <button id="soundToggleBtn" type="button" aria-label="Переключить звук" title="Включить / выключить звук" class="lacquer-icon-btn inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center">
-          <svg id="soundOnIcon" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-          </svg>
-          <svg id="soundOffIcon" class="hidden h-4 w-4 text-[#9E988E]/60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <line x1="23" y1="9" x2="17" y2="15"></line>
-            <line x1="17" y1="9" x2="23" y2="15"></line>
-          </svg>
-        </button>
-
-        <button id="headerSettingsBtn" type="button" title="Настройки игры" class="lacquer-icon-btn inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center">
+        <button id="headerSettingsBtn" type="button" aria-label="Настройки игры" title="Настройки игры" class="lacquer-icon-btn inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center">
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -770,7 +787,7 @@
 
     <!-- ==================== START SCREEN ==================== -->
     <section id="startScreen" class="animate-in">
-      <div class="lacquer-panel lacquer-ornate relative overflow-hidden p-5 sm:p-9">
+      <div class="lacquer-panel lacquer-ornate relative overflow-hidden px-5 py-7 sm:px-9 sm:py-9">
         <div class="lacquer-corner lc-tl"></div>
         <div class="lacquer-corner lc-tr"></div>
         <div class="lacquer-corner lc-bl"></div>
@@ -788,7 +805,7 @@
           <!-- Rectangular Lacquer Status Strip -->
           <div class="mb-3 inline-flex items-center gap-2 rounded-[4px] border border-[#D4AF37]/40 bg-[#0B0C0E]/85 px-3.5 py-1 text-[11px] font-semibold tracking-[0.14em] uppercase text-[#E5C158]">
             <span class="h-1.5 w-1.5 rotate-45 bg-[#C82333]"></span>
-            <span data-i18n="heroBadge">44 АНИМЕ · 309 КАДРОВ · ZOOM X7/X10</span>
+            <span data-i18n="heroBadge">44 АНИМЕ · 309 КАДРОВ · ZOOM 3× / 7× / 10×</span>
           </div>
 
           <!-- Elegant Serif Main Title -->
@@ -807,55 +824,50 @@
             Угадай аниме по <span class="text-[#E5C158]">приближённому кадру</span>
           </h1>
 
-          <p data-i18n="heroDesc" class="mt-2 max-w-xl text-xs sm:text-sm text-[#9E988E] leading-relaxed">
-            Без постеров и обложек: только горизонтальные HD-кадры из реальных серий и фильмов Studio Ghibli. Smart Focus сам находит самую детализированную область для зума 7× и 10×.
+          <p data-i18n="heroDesc" class="mt-2 max-w-lg text-xs sm:text-sm text-[#9E988E] leading-relaxed">
+            44 культовых аниме, 309 очищенных HD-кадров и умный фокус Smart Focus, который сам находит детали и персонажей.
           </p>
 
-          <!-- Primary CTA Buttons: Cinnabar Solo + Gold-Bordered Lacquer Duel -->
-          <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3 w-full max-w-lg">
-            <button id="startGameBtn" type="button" class="btn-cinnabar w-full sm:flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm font-bold uppercase tracking-[0.12em]">
-              <span class="font-jp-serif text-base leading-none text-[#E5C158]">壱</span>
-              <span data-i18n="startGame">Одиночная игра</span>
-            </button>
-
-            <button id="startDuelBtn" type="button" class="btn-gold-outline w-full sm:flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm font-bold uppercase tracking-[0.12em]">
-              <span class="font-jp-serif text-base leading-none text-[#D9381E]">弐</span>
-              <span data-i18n="startDuel">Дуэль 1 на 1</span>
-            </button>
-          </div>
-
-          <!-- Rectangular Lacquer Settings Tabs -->
-          <div class="mt-5 w-full max-w-xl grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div class="grid grid-cols-2 gap-1 rounded-[5px] border border-[#D4AF37]/25 bg-[#0B0C0E]/85 p-1">
-              <button type="button" data-setting="zoomMode" data-value="normal" class="setting-opt rounded-[4px] border py-2 px-2 text-xs font-semibold transition-all">
-                <span data-i18n="normalTitle">Нормальный</span> <span class="opacity-80 font-mono-tech">7×</span>
+          <!-- Mode Selectors directly on Start Screen -->
+          <div class="mt-6 w-full max-w-xl space-y-2.5">
+            <!-- 1. Difficulty (3 buttons in a row) -->
+            <div class="grid grid-cols-3 gap-1.5 rounded-[6px] border border-[#D4AF37]/25 bg-[#0B0C0E]/85 p-1.5">
+              <button type="button" data-setting="zoomMode" data-value="easy" class="setting-opt rounded-[4px] border py-2 px-1.5 sm:px-2.5 text-center transition-all">
+                <div class="text-xs sm:text-sm font-bold leading-tight"><span data-i18n="easyTitle">Легко</span> <span class="font-mono-tech text-[#E5C158]">3×</span></div>
+                <div data-i18n="easyTimeShort" class="mt-0.5 font-mono-tech text-[10px] opacity-75">45с</div>
               </button>
-              <button type="button" data-setting="zoomMode" data-value="hardcore" class="setting-opt rounded-[4px] border py-2 px-2 text-xs font-semibold transition-all">
-                <span data-i18n="hardcoreTitle">Хардкор</span> <span class="opacity-80 font-mono-tech">10×</span>
+              <button type="button" data-setting="zoomMode" data-value="normal" class="setting-opt rounded-[4px] border py-2 px-1.5 sm:px-2.5 text-center transition-all">
+                <div class="text-xs sm:text-sm font-bold leading-tight"><span data-i18n="normalTitle">Нормальный</span> <span class="font-mono-tech text-[#E5C158]">7×</span></div>
+                <div data-i18n="normalTimeShort" class="mt-0.5 font-mono-tech text-[10px] opacity-75">30с</div>
+              </button>
+              <button type="button" data-setting="zoomMode" data-value="hardcore" class="setting-opt rounded-[4px] border py-2 px-1.5 sm:px-2.5 text-center transition-all">
+                <div class="text-xs sm:text-sm font-bold leading-tight"><span data-i18n="hardcoreTitle">Хардкор</span> <span class="font-mono-tech text-[#E5C158]">10×</span></div>
+                <div data-i18n="hardcoreTimeShort" class="mt-0.5 font-mono-tech text-[10px] opacity-75">15с</div>
               </button>
             </div>
 
-            <div class="grid grid-cols-2 gap-1 rounded-[5px] border border-[#D4AF37]/25 bg-[#0B0C0E]/85 p-1">
-              <button id="quickChoicesBtn" type="button" data-setting="answerMode" data-value="choices" class="setting-opt rounded-[4px] border py-2 px-2 text-xs font-semibold transition-all">
-                <span data-i18n="answerChoicesShort">4 варианта</span>
-              </button>
-              <button id="quickTypingBtn" type="button" data-setting="answerMode" data-value="typing" class="setting-opt rounded-[4px] border py-2 px-2 text-xs font-semibold transition-all">
-                <span data-i18n="answerTypingShort">Ввод названия</span>
-              </button>
-            </div>
-          </div>
+            <!-- 2. Answer Mode + 3. Game Mode -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="grid grid-cols-2 gap-1 rounded-[6px] border border-[#D4AF37]/25 bg-[#0B0C0E]/85 p-1">
+                <button id="quickChoicesBtn" type="button" data-setting="answerMode" data-value="choices" class="setting-opt rounded-[4px] border py-2 px-2 text-xs font-semibold transition-all">
+                  <span data-i18n="answerChoicesShort">4 варианта</span>
+                </button>
+                <button id="quickTypingBtn" type="button" data-setting="answerMode" data-value="typing" class="setting-opt rounded-[4px] border py-2 px-2 text-xs font-semibold transition-all">
+                  <span data-i18n="answerTypingShort">Ввод названия</span>
+                </button>
+              </div>
 
-          <!-- Mode Selector & Duo Player Names -->
-          <div class="mt-2.5 w-full max-w-xl flex flex-col gap-2">
-            <div class="grid grid-cols-2 gap-1 rounded-[5px] border border-[#D4AF37]/20 bg-[#0B0C0E]/80 p-1">
-              <button id="quickSoloBtn" type="button" data-setting="playerMode" data-value="solo" class="setting-opt rounded-[4px] border py-1.5 px-2 text-xs font-semibold transition-all">
-                <span data-i18n="soloQuick">Соло (3 жизни)</span>
-              </button>
-              <button id="quickDuoBtn" type="button" data-setting="playerMode" data-value="duo" class="setting-opt rounded-[4px] border py-1.5 px-2 text-xs font-semibold transition-all">
-                <span data-i18n="duoQuick">Дуэль (до 5 побед)</span>
-              </button>
+              <div class="grid grid-cols-2 gap-1 rounded-[6px] border border-[#D4AF37]/25 bg-[#0B0C0E]/85 p-1">
+                <button id="quickSoloBtn" type="button" data-setting="playerMode" data-value="solo" class="setting-opt rounded-[4px] border py-2 px-2 text-xs font-semibold transition-all">
+                  <span data-i18n="soloQuick">Соло (3 жизни)</span>
+                </button>
+                <button id="quickDuoBtn" type="button" data-setting="playerMode" data-value="duo" class="setting-opt rounded-[4px] border py-2 px-2 text-xs font-semibold transition-all">
+                  <span data-i18n="duoQuick">Дуэль (до 5 побед)</span>
+                </button>
+              </div>
             </div>
 
+            <!-- Duo Player Names (shown only when Duel is selected) -->
             <div id="duoNamesStartBox" class="hidden grid grid-cols-2 gap-2.5 animate-in pt-1">
               <div class="text-left">
                 <label for="startP1Input" data-i18n="player1Label" class="hud-micro-label block mb-1 text-[#D9381E]">Игрок 1</label>
@@ -868,47 +880,28 @@
             </div>
           </div>
 
-          <!-- Active Settings Summary Strip -->
-          <div class="mt-4 flex flex-wrap items-center justify-center gap-1.5 text-[11px]">
-            <span id="pillPlayers" class="inline-flex items-center gap-1.5 rounded-[4px] border border-[#D4AF37]/20 bg-[#0B0C0E]/80 px-2.5 py-1 font-medium text-[#9E988E]">
-              <span class="h-1.5 w-1.5 rotate-45 bg-[#D9381E]"></span>
-              Режим: <strong class="text-[#F4EFE6]">Соло (3 жизни)</strong>
-            </span>
-            <span id="pillZoom" class="inline-flex items-center gap-1.5 rounded-[4px] border border-[#D4AF37]/20 bg-[#0B0C0E]/80 px-2.5 py-1 font-medium text-[#9E988E]">
-              <span class="h-1.5 w-1.5 rotate-45 bg-[#D4AF37]"></span>
-              Зум: <strong class="text-[#F4EFE6]">Нормальный (7× • 30с)</strong>
-            </span>
-            <span id="pillFilter" class="inline-flex items-center gap-1.5 rounded-[4px] border border-[#D4AF37]/20 bg-[#0B0C0E]/80 px-2.5 py-1 font-medium text-[#9E988E]">
-              <span class="h-1.5 w-1.5 rotate-45 bg-[#9E988E]"></span>
-              Каталог: <strong class="text-[#F4EFE6]">Все (44)</strong>
-            </span>
-            <span id="pillAnswerMode" class="inline-flex items-center gap-1.5 rounded-[4px] border border-[#D4AF37]/20 bg-[#0B0C0E]/80 px-2.5 py-1 font-medium text-[#9E988E]">
-              <span class="h-1.5 w-1.5 rotate-45 bg-[#2E9E6B]"></span>
-              Ответ: <strong class="text-[#F4EFE6]">4 варианта</strong>
-            </span>
-            <span id="pillBestRecord" class="inline-flex items-center gap-1.5 rounded-[4px] border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-2.5 py-1 font-medium text-[#E5C158]">
-              <span>◆</span>
-              <span id="pillBestRecordText">Рекорд: 0</span>
-            </span>
-          </div>
-
-          <!-- Feature Mini-Cards -->
-          <div class="mt-5 grid w-full grid-cols-1 gap-2.5 sm:grid-cols-3 text-left">
-            <div class="rounded-[5px] border border-[#D4AF37]/22 bg-[#0B0C0E]/82 p-3.5 hover:border-[#D4AF37]/50 transition-colors">
-              <div data-i18n="feat1Title" class="font-mono-tech text-[11px] font-bold text-[#D4AF37]">01 // 309 РЕАЛЬНЫХ КАДРОВ</div>
-              <p data-i18n="feat1Desc" class="mt-1 text-xs text-[#9E988E] leading-relaxed">Горизонтальные HD-скриншоты (≥640px, 16:9) без субтитров для всех 44 аниме. Постеры и обложки полностью исключены.</p>
-            </div>
-            <div class="rounded-[5px] border border-[#D4AF37]/22 bg-[#0B0C0E]/82 p-3.5 hover:border-[#D4AF37]/50 transition-colors">
-              <div data-i18n="feat2Title" class="font-mono-tech text-[11px] font-bold text-[#C82333]">02 // SMART FOCUS</div>
-              <p data-i18n="feat2Desc" class="mt-1 text-xs text-[#9E988E] leading-relaxed">Анализ границ и дисперсии цвета через скрытый canvas находит лица и детали, отбраковывая пустые стены и тёмные углы.</p>
-            </div>
-            <div class="rounded-[5px] border border-[#D4AF37]/22 bg-[#0B0C0E]/82 p-3.5 hover:border-[#D4AF37]/50 transition-colors">
-              <div data-i18n="feat3Title" class="font-mono-tech text-[11px] font-bold text-[#E5C158]">03 // СОЛО И ДУЭЛЬ</div>
-              <p data-i18n="feat3Desc" class="mt-1 text-xs text-[#9E988E] leading-relaxed">Одиночный режим на 3 жизни или дуэль вдвоём до 5 побед с таймером 30с / 15с и клавишами 1–4, H, Enter.</p>
-            </div>
+          <!-- Single Bright Primary Play CTA -->
+          <div class="mt-6 w-full max-w-sm">
+            <button id="startGameBtn" type="button" class="btn-cinnabar w-full inline-flex items-center justify-center gap-2.5 px-8 py-4 text-sm sm:text-base font-bold uppercase tracking-[0.14em]">
+              <span class="font-jp-serif text-base leading-none text-[#E5C158]">始</span>
+              <span data-i18n="playMainBtn">Начать игру</span>
+            </button>
           </div>
         </div>
       </div>
+
+      <!-- Larger, High-Contrast Sumi-e Footer -->
+      <footer class="mt-7 border-t border-[#D4AF37]/20 pt-5 pb-4 px-3 text-center text-[14px] sm:text-[15px] text-[#C8C1B4]">
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4">
+          <span>
+            <span data-i18n="footerInspired">Вдохновлено </span><a href="https://www.youtube.com/@ZeroTempoAnime" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#E5C158] hover:text-[#F8DF8B] underline decoration-[#D4AF37]/60 hover:decoration-[#F8DF8B] underline-offset-4 transition-colors">ZeroTempoAnime</a>
+          </span>
+          <span class="hidden sm:inline text-[#D4AF37]/50" aria-hidden="true">·</span>
+          <span>
+            <span data-i18n="footerSuggest">Предложить аниме: </span><a href="mailto:cocnik1329@gmail.com?subject=Guess%20the%20Frame%20%E2%80%94%20%D0%9F%D1%80%D0%B5%D0%B4%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%B0%D0%BD%D0%B8%D0%BC%D0%B5" class="font-semibold text-[#E5C158] hover:text-[#F8DF8B] underline decoration-[#D4AF37]/60 hover:decoration-[#F8DF8B] underline-offset-4 transition-colors">cocnik1329@gmail.com</a>
+          </span>
+        </div>
+      </footer>
     </section>
 
     <!-- ==================== GAMEPLAY SCREEN ==================== -->
@@ -1132,11 +1125,11 @@
   </main>
 
   <!-- ==================== SETTINGS MODAL ==================== -->
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-    <div class="glass-panel animate-in w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl p-6 border border-slate-700/80">
+  <div id="settingsModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="settingsModalHeading">
+    <div class="glass-panel animate-in w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl p-5 sm:p-6 border border-[#D4AF37]/35 shadow-2xl">
       <div class="flex items-center justify-between">
-        <h2 data-i18n="settingsTitle" class="text-lg font-extrabold text-white">Настройки игры</h2>
-        <button id="closeSettingsBtn" type="button" aria-label="Закрыть настройки" class="rounded-xl p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition-colors">
+        <h2 id="settingsModalHeading" data-i18n="settingsTitle" class="text-lg font-extrabold text-[#F4EFE6]">Настройки игры</h2>
+        <button id="closeSettingsBtn" type="button" aria-label="Закрыть настройки" class="rounded-xl p-1.5 text-[#9E988E] hover:bg-white/5 hover:text-[#F4EFE6] transition-colors">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -1145,93 +1138,39 @@
       </div>
 
       <div class="mt-5 space-y-5">
-        <!-- Language -->
+        <!-- 1. Language -->
         <div>
-          <label data-i18n="langLabel" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Язык / Language</label>
+          <label data-i18n="langLabel" class="block text-xs font-bold uppercase tracking-wider text-[#9E988E] mb-2">Язык / Language</label>
           <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" data-setting="lang" data-value="ru" class="setting-opt rounded-2xl border p-2.5 text-center text-sm font-bold transition-all">Русский (RU)</button>
-            <button type="button" data-setting="lang" data-value="en" class="setting-opt rounded-2xl border p-2.5 text-center text-sm font-bold transition-all">English (EN)</button>
+            <button type="button" data-setting="lang" data-value="ru" class="setting-opt rounded-xl border p-2.5 text-center text-sm font-bold transition-all">Русский (RU)</button>
+            <button type="button" data-setting="lang" data-value="en" class="setting-opt rounded-xl border p-2.5 text-center text-sm font-bold transition-all">English (EN)</button>
           </div>
         </div>
 
-        <!-- Player Mode -->
+        <!-- 2. Sound -->
         <div>
-          <label data-i18n="modeLabel" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Режим игры</label>
+          <label data-i18n="soundLabel" class="block text-xs font-bold uppercase tracking-wider text-[#9E988E] mb-2">Звук</label>
           <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" data-setting="playerMode" data-value="solo" class="setting-opt rounded-2xl border p-3 text-left transition-all">
-              <div data-i18n="soloOptTitle" class="text-sm font-bold text-white">Соло</div>
-              <div data-i18n="soloOptSub" class="mt-0.5 text-[11px] text-slate-400">3 жизни ❤️❤️❤️</div>
+            <button type="button" id="modalSoundOnBtn" data-sound-opt="on" class="sound-opt rounded-xl border p-2.5 text-center text-sm font-bold transition-all">
+              <span data-i18n="soundOptOn">Вкл</span>
             </button>
-            <button type="button" data-setting="playerMode" data-value="duo" class="setting-opt rounded-2xl border p-3 text-left transition-all">
-              <div data-i18n="duoOptTitle" class="text-sm font-bold text-cyan-300">Дуэль (2 игрока)</div>
-              <div data-i18n="duoOptSub" class="mt-0.5 text-[11px] text-slate-400">До 5 побед по очереди</div>
-            </button>
-          </div>
-          <div id="duoNamesModalBox" class="hidden mt-3 grid grid-cols-2 gap-2.5">
-            <input id="modalP1Input" type="text" maxlength="16" value="Игрок 1" placeholder="Игрок 1" class="w-full rounded-[5px] border border-[#D9381E]/55 bg-[#0B0C0E] px-3 py-2 text-xs font-semibold text-[#F4EFE6] placeholder-[#9E988E]/60 focus:border-[#D9381E] focus:outline-none" />
-            <input id="modalP2Input" type="text" maxlength="16" value="Игрок 2" placeholder="Игрок 2" class="w-full rounded-[5px] border border-[#D4AF37]/55 bg-[#0B0C0E] px-3 py-2 text-xs font-semibold text-[#F4EFE6] placeholder-[#9E988E]/60 focus:border-[#E5C158] focus:outline-none" />
-          </div>
-        </div>
-
-        <!-- Answer Input Mode -->
-        <div>
-          <label data-i18n="answerModeLabel" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Способ ответа</label>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" data-setting="answerMode" data-value="choices" class="setting-opt rounded-2xl border p-3 text-left transition-all">
-              <div data-i18n="answerChoicesShort" class="text-sm font-bold text-white">4 варианта</div>
-              <div data-i18n="answerChoicesSub" class="mt-0.5 text-[11px] text-slate-400">Выбор кнопками 1–4</div>
-            </button>
-            <button type="button" data-setting="answerMode" data-value="typing" class="setting-opt rounded-2xl border p-3 text-left transition-all">
-              <div data-i18n="answerTypingShort" class="text-sm font-bold text-amber-300">Ввод названия</div>
-              <div data-i18n="answerTypingSub" class="mt-0.5 text-[11px] text-slate-400">Текст + автодополнение</div>
+            <button type="button" id="modalSoundOffBtn" data-sound-opt="off" class="sound-opt rounded-xl border p-2.5 text-center text-sm font-bold transition-all">
+              <span data-i18n="soundOptOff">Выкл</span>
             </button>
           </div>
         </div>
 
-        <!-- Zoom Level & Timer -->
+        <!-- 3. Catalog Filter -->
         <div>
-          <label data-i18n="zoomLabel" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Сложность, зум и таймер</label>
+          <label data-i18n="filterLabel" class="block text-xs font-bold uppercase tracking-wider text-[#9E988E] mb-2">Фильтр каталога</label>
           <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" data-setting="zoomMode" data-value="normal" class="setting-opt rounded-2xl border p-3 text-left transition-all">
-              <div data-i18n="normalTitle" class="text-sm font-bold text-white">Нормальный</div>
-              <div data-i18n="normalSub" class="mt-0.5 text-[11px] text-slate-400">Зум 7× • 30 сек • 100 очк.</div>
+            <button type="button" data-setting="contentFilter" data-value="all" class="setting-opt rounded-xl border p-3 text-left transition-all">
+              <div data-i18n="filterAllTitle" class="text-sm font-bold text-[#F4EFE6]">Все + фильмы</div>
+              <div data-i18n="filterAllSub" class="mt-0.5 text-[11px] text-[#9E988E]">44 тайтла (4 Ghibli)</div>
             </button>
-            <button type="button" data-setting="zoomMode" data-value="hardcore" class="setting-opt rounded-2xl border p-3 text-left transition-all">
-              <div data-i18n="hardcoreTitle" class="text-sm font-bold text-rose-300">Хардкор</div>
-              <div data-i18n="hardcoreSub" class="mt-0.5 text-[11px] text-slate-400">Зум 10× • 15 сек • 150 очк.</div>
-            </button>
-          </div>
-        </div>
-
-        <!-- Content Filter -->
-        <div>
-          <label data-i18n="filterLabel" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Фильтр тайтлов</label>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" data-setting="contentFilter" data-value="all" class="setting-opt rounded-2xl border p-3 text-left transition-all">
-              <div data-i18n="filterAllTitle" class="text-sm font-bold text-white">Все + фильмы</div>
-              <div data-i18n="filterAllSub" class="mt-0.5 text-[11px] text-slate-400">40 тайтлов (4 Ghibli)</div>
-            </button>
-            <button type="button" data-setting="contentFilter" data-value="series" class="setting-opt rounded-2xl border p-3 text-left transition-all">
-              <div data-i18n="filterSeriesTitle" class="text-sm font-bold text-white">Только сериалы</div>
-              <div data-i18n="filterSeriesSub" class="mt-0.5 text-[11px] text-slate-400">36 аниме-сериалов</div>
-            </button>
-          </div>
-        </div>
-
-        <!-- Cache Management -->
-        <div class="rounded-2xl border border-slate-800 bg-slate-950/60 p-3.5">
-          <div class="flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div data-i18n="cacheSectionTitle" class="text-xs font-bold uppercase tracking-wider text-slate-300">Кэш базы кадров</div>
-              <div data-i18n="cacheSectionSub" class="mt-0.5 text-[11px] text-slate-400">280 HD-кадров зашиты локально + IndexedDB</div>
-            </div>
-            <button id="refreshCacheBtn" type="button" class="shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-cyan-400/40 bg-cyan-500/10 px-3 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-500/20 disabled:opacity-50 transition-colors">
-              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="23 4 23 10 17 10"></polyline>
-                <polyline points="1 20 1 14 7 14"></polyline>
-                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-              </svg>
-              <span data-i18n="refreshCacheBtn">Обновить кэш</span>
+            <button type="button" data-setting="contentFilter" data-value="series" class="setting-opt rounded-xl border p-3 text-left transition-all">
+              <div data-i18n="filterSeriesTitle" class="text-sm font-bold text-[#F4EFE6]">Только сериалы</div>
+              <div data-i18n="filterSeriesSub" class="mt-0.5 text-[11px] text-[#9E988E]">40 аниме-сериалов</div>
             </button>
           </div>
         </div>
@@ -1243,7 +1182,7 @@
         </button>
       </div>
 
-      <!-- Subtle collapsible Advanced / Frame Inspector section at the very bottom -->
+      <!-- 4. Advanced / Frame Inspector collapsible block at the very bottom -->
       <details class="mt-4 border-t border-[#D4AF37]/15 pt-3 group">
         <summary class="flex cursor-pointer list-none items-center justify-between text-[11px] font-medium text-[#9E988E] hover:text-[#D4AF37] transition-colors select-none">
           <span data-i18n="advancedSectionTitle">Служебное · Диагностика базы</span>
@@ -1256,17 +1195,22 @@
             Осторожно: внутри показаны миниатюры всех кадров из базы — возможны спойлеры к раундам.
           </p>
           <div id="dbStatusText" class="font-mono-tech text-[11px] text-[#D4AF37]/90">База кадров: 44/44 аниме · 309/309 кадров</div>
-          <button id="openDbModalBtn" type="button" class="inline-flex w-full items-center justify-center gap-2 rounded-[5px] border border-[#D4AF37]/30 bg-[#111318] px-3 py-2 text-xs font-semibold text-[#F4EFE6] hover:border-[#D4AF37]/70 transition-colors">
-            <span class="h-1.5 w-1.5 rotate-45 bg-[#2E9E6B]"></span>
-            <span data-i18n="openDbInspectorBtn">База кадров / Проверить кадры</span>
-          </button>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <button id="openDbModalBtn" type="button" class="inline-flex flex-1 items-center justify-center gap-2 rounded-[5px] border border-[#D4AF37]/30 bg-[#111318] px-3 py-2 text-xs font-semibold text-[#F4EFE6] hover:border-[#D4AF37]/70 transition-colors">
+              <span class="h-1.5 w-1.5 rotate-45 bg-[#2E9E6B]"></span>
+              <span data-i18n="openDbInspectorBtn">База кадров / Проверить кадры</span>
+            </button>
+            <button id="refreshCacheBtn" type="button" class="inline-flex items-center justify-center gap-1.5 rounded-[5px] border border-[#D4AF37]/25 bg-[#111318] px-3 py-2 text-xs font-semibold text-[#9E988E] hover:border-[#D4AF37]/60 hover:text-[#F4EFE6] disabled:opacity-50 transition-colors">
+              <span data-i18n="refreshCacheBtn">Обновить кэш</span>
+            </button>
+          </div>
         </div>
       </details>
     </div>
   </div>
 
   <!-- ==================== FRAME DATABASE INSPECTOR MODAL ==================== -->
-  <div id="dbModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+  <div id="dbModal" class="modal-overlay">
     <div class="glass-panel animate-in flex w-full max-w-3xl max-h-[88vh] flex-col rounded-3xl border border-slate-700/80 overflow-hidden">
       <div class="flex items-center justify-between border-b border-slate-800 px-5 py-4">
         <div>
@@ -1299,7 +1243,7 @@
   </div>
 
   <!-- ==================== FRAME LIGHTBOX MODAL ==================== -->
-  <div id="frameLightbox" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/90 p-4 backdrop-blur-md">
+  <div id="frameLightbox" class="modal-overlay">
     <div class="relative w-full max-w-4xl overflow-hidden rounded-[6px] border border-[#D4AF37]/45 bg-[#0B0C0E] shadow-2xl">
       <div class="flex items-center justify-between gap-3 border-b border-slate-800 px-4 py-3">
         <div class="min-w-0">
@@ -1694,24 +1638,24 @@
       // 3. SMART FOCUS ANALYZER (HIDDEN CANVAS — EDGE DENSITY + COLOR VARIANCE)
       // =========================================================================
       const analysisCanvas = document.createElement('canvas');
-      const AW = 160;
-      const AH = 90;
-      analysisCanvas.width = AW;
-      analysisCanvas.height = AH;
+      const AW_TARGET = 180;
       const analysisCtx = analysisCanvas.getContext('2d', { willReadFrequently: true });
+      const colorBinsBuf = new Uint16Array(64);
 
       function fallbackCentralFocus() {
         return {
-          x: 35 + Math.floor(Math.random() * 31), // 35% - 65%
-          y: 25 + Math.floor(Math.random() * 31)  // 25% - 55%
+          x: 22 + Math.floor(Math.random() * 57),
+          y: 26 + Math.floor(Math.random() * 52)
         };
       }
 
       /**
-       * Analyzes a CORS-enabled image copy on a hidden 160x90 canvas.
-       * - Returns { corsAnalyzed: true, rejected: true } if the frame has NO detailed zones (blank/dark/white).
-       * - Returns { corsAnalyzed: true, rejected: false, topPoints: [{x, y, score}, ...] } (top 3 windows).
-       * - Returns { corsAnalyzed: false, rejected: false, topPoints: null } if server blocks CORS.
+       * Smart Focus v3 (Anti-Face + Secondary Details for Easy / Normal / Hardcore):
+       * - Keeps strict empty-zone protection (disqualifies >55% white/black, <3/4 active quadrants, <=3 color bins).
+       * - Removes center bonus completely across all difficulties.
+       * - Applies -40%..-52% anti-face penalty when skinRatio > 0.20 in center/upper-center face zones.
+       * - Picks random well-separated windows from middle/lower-middle percentile bands of valid candidates:
+       *     Easy (3x): 25%-65%, Normal (7x): 35%-75%, Hardcore (10x): 45%-85%.
        */
       function analyzeFrameSmartFocus(url, zoomScale = 7) {
         return new Promise((resolve) => {
@@ -1733,57 +1677,109 @@
           img.onerror = () => done({ corsAnalyzed: false, rejected: false, topPoints: null });
           img.onload = () => {
             try {
+              const natW = img.naturalWidth || 16;
+              const natH = img.naturalHeight || 9;
+              const AW = AW_TARGET;
+              const AH = Math.max(60, Math.min(180, Math.round(AW * (natH / natW))));
+              if (analysisCanvas.width !== AW) analysisCanvas.width = AW;
+              if (analysisCanvas.height !== AH) analysisCanvas.height = AH;
+
               analysisCtx.clearRect(0, 0, AW, AH);
               analysisCtx.drawImage(img, 0, 0, AW, AH);
               const imgData = analysisCtx.getImageData(0, 0, AW, AH).data;
 
-              // Precompute luminance map
-              const lum = new Float32Array(AW * AH);
-              for (let i = 0, p = 0; p < AW * AH; i += 4, p++) {
+              const totalPx = AW * AH;
+              const lum = new Float32Array(totalPx);
+              const grad = new Float32Array(totalPx);
+
+              for (let i = 0, p = 0; p < totalPx; i += 4, p++) {
                 lum[p] = 0.299 * imgData[i] + 0.587 * imgData[i + 1] + 0.114 * imgData[i + 2];
               }
 
-              // Window size proportional to zoom (1/7 or 1/10 of frame)
-              const winW = Math.max(14, Math.round(AW / zoomScale));
-              const winH = Math.max(9, Math.round(AH / zoomScale));
+              for (let y = 0; y < AH - 1; y++) {
+                const row = y * AW;
+                for (let x = 0; x < AW - 1; x++) {
+                  const p = row + x;
+                  grad[p] = Math.abs(lum[p] - lum[p + 1]) + Math.abs(lum[p] - lum[p + AW]);
+                }
+              }
 
-              // Safe interior region: X in [15%, 85%], Y in [15%, 78%] (avoids edges & subtitles)
-              const minX = Math.floor(AW * 0.15);
-              const maxX = Math.floor(AW * 0.85) - winW;
-              const minY = Math.floor(AH * 0.15);
-              const maxY = Math.floor(AH * 0.78) - winH;
+              const winW = Math.max(14, Math.min(Math.floor(AW * 0.84), Math.round(AW / zoomScale)));
+              const winH = Math.max(10, Math.min(Math.floor(AH * 0.84), Math.round(AH / zoomScale)));
 
-              const stepX = Math.max(4, Math.floor(winW * 0.45));
-              const stepY = Math.max(3, Math.floor(winH * 0.45));
+              const minX = Math.floor(AW * 0.06);
+              const maxX = Math.max(minX, Math.ceil(AW * 0.94) - winW);
+              const minY = Math.floor(AH * 0.06);
+              const maxY = Math.max(minY, Math.ceil(AH * 0.94) - winH);
 
-              const candidates = [];
+              const stepX = Math.max(3, Math.floor(winW * 0.28));
+              const stepY = Math.max(2, Math.floor(winH * 0.28));
+
+              const halfW = winW * 0.5;
+              const halfH = winH * 0.5;
+
+              const primaryCandidates = [];
+              const fallbackCandidates = [];
 
               for (let wy = minY; wy <= maxY; wy += stepY) {
                 for (let wx = minX; wx <= maxX; wx += stepX) {
+                  colorBinsBuf.fill(0);
                   let count = 0;
-                  let sumR = 0, sumG = 0, sumB = 0;
-                  let sumR2 = 0, sumG2 = 0, sumB2 = 0;
-                  let sumL = 0, sumSat = 0, sumEdge = 0;
+                  let whiteCnt = 0;
+                  let blackCnt = 0;
+                  let skinCnt = 0;
+                  let activeCnt = 0;
+                  let sumGrad = 0;
+                  let sumSat = 0;
+                  const qActive = [0, 0, 0, 0];
+                  const qTotal = [0, 0, 0, 0];
 
-                  for (let y = wy; y < wy + winH; y++) {
+                  for (let dy = 0; dy < winH; dy++) {
+                    const y = wy + dy;
                     const rowOff = y * AW;
-                    for (let x = wx; x < wx + winW; x++) {
+                    const qy = dy < halfH ? 0 : 2;
+                    for (let dx = 0; dx < winW; dx++) {
+                      const x = wx + dx;
                       const p = rowOff + x;
                       const idx = p * 4;
                       const r = imgData[idx];
                       const g = imgData[idx + 1];
                       const b = imgData[idx + 2];
-                      const l = lum[p];
+                      const lNorm = lum[p] / 255;
 
-                      sumR += r; sumG += g; sumB += b;
-                      sumR2 += r * r; sumG2 += g * g; sumB2 += b * b;
-                      sumL += l;
-                      sumSat += (Math.max(r, g, b) - Math.min(r, g, b));
+                      if ((r > 235 && g > 235 && b > 235) || lNorm > 0.92) {
+                        whiteCnt++;
+                      } else if ((r < 24 && g < 24 && b < 24) || lNorm < 0.09) {
+                        blackCnt++;
+                      }
 
-                      if (x + 1 < AW && y + 1 < AH) {
-                        const gx = Math.abs(l - lum[p + 1]);
-                        const gy = Math.abs(l - lum[p + AW]);
-                        sumEdge += gx + gy;
+                      const maxC = r > g ? (r > b ? r : b) : (g > b ? g : b);
+                      const minC = r < g ? (r < b ? r : b) : (g < b ? g : b);
+                      const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
+                      sumSat += sat;
+
+                      // Anime skin-tone detection (warm light peach/ivory, R > G > B, moderate saturation)
+                      if (
+                        r > 155 && g > 105 && b > 80 &&
+                        r > g && g > b &&
+                        (r - b) >= 18 && (r - b) <= 115 &&
+                        (r - g) >= 6 && (r - g) <= 75 &&
+                        sat >= 0.08 && sat <= 0.52
+                      ) {
+                        skinCnt++;
+                      }
+
+                      const bin = ((r >> 6) << 4) | ((g >> 6) << 2) | (b >> 6);
+                      colorBinsBuf[bin]++;
+
+                      const q = qy + (dx < halfW ? 0 : 1);
+                      qTotal[q]++;
+
+                      const gr = grad[p];
+                      sumGrad += gr;
+                      if (gr >= 14) {
+                        activeCnt++;
+                        qActive[q]++;
                       }
                       count++;
                     }
@@ -1791,54 +1787,114 @@
 
                   if (count === 0) continue;
 
-                  const meanL = sumL / count;
-                  const meanR = sumR / count;
-                  const meanG = sumG / count;
-                  const meanB = sumB / count;
-                  const varR = Math.max(0, sumR2 / count - meanR * meanR);
-                  const varG = Math.max(0, sumG2 / count - meanG * meanG);
-                  const varB = Math.max(0, sumB2 / count - meanB * meanB);
-                  const colorVar = varR + varG + varB;
+                  const emptyRatio = (whiteCnt + blackCnt) / count;
+                  const skinRatio = skinCnt / count;
+                  const activeRatio = activeCnt / count;
+                  const edgeDensity = sumGrad / count;
                   const meanSat = sumSat / count;
-                  const edgeDensity = sumEdge / count;
 
-                  // Strict rejection: too dark (<30), overexposed (>235), flat wall/sky (low variance/edges)
-                  if (meanL < 30 || meanL > 235) continue;
-                  if (colorVar < 160 || edgeDensity < 6.5) continue;
+                  // 2x2 quadrant uniformity check
+                  let populatedQuads = 0;
+                  for (let q = 0; q < 4; q++) {
+                    if (qTotal[q] > 0 && (qActive[q] / qTotal[q]) >= 0.075) {
+                      populatedQuads++;
+                    }
+                  }
+                  const quadMult = populatedQuads === 4 ? 1.22 : (populatedQuads === 3 ? 1.0 : (populatedQuads === 2 ? 0.30 : 0.08));
 
-                  const cxPct = Math.round(((wx + winW / 2) / AW) * 100);
-                  const cyPct = Math.round(((wy + winH / 2) / AH) * 100);
+                  // 64-bin quantized color diversity
+                  const minBinPx = Math.max(2, Math.floor(count * 0.01));
+                  let occupiedBins = 0;
+                  for (let bi = 0; bi < 64; bi++) {
+                    if (colorBinsBuf[bi] >= minBinPx) occupiedBins++;
+                  }
+                  const colorMult = occupiedBins <= 3
+                    ? 0.14
+                    : Math.min(2.3, 0.40 + occupiedBins * 0.115) * (0.70 + meanSat * 0.90);
 
-                  // Gentle bias toward upper-middle subject zone (faces/characters)
-                  const dx = (cxPct - 50) / 50;
-                  const dy = (cyPct - 42) / 42;
-                  const centerBias = Math.max(0.75, 1.15 - 0.25 * (dx * dx + dy * dy));
+                  // White/black emptiness penalty
+                  let emptyPenalty = 1.0;
+                  if (emptyRatio > 0.35) {
+                    emptyPenalty = Math.max(0.15, 1.0 - (emptyRatio - 0.35) * 3.0);
+                  }
 
-                  const score = (edgeDensity * 3.4 + Math.sqrt(colorVar) * 1.35 + meanSat * 0.42) * centerBias;
-                  candidates.push({ x: cxPct, y: cyPct, score });
+                  // Anti-face heuristic (NO center bonus anywhere!)
+                  const cxPct = Math.round(((wx + halfW) / AW) * 100);
+                  const cyPct = Math.round(((wy + halfH) / AH) * 100);
+                  const fdx = (cxPct - 50) / 26;
+                  const fdy = (cyPct - 38) / 28;
+                  const inFaceZone = (fdx * fdx + fdy * fdy) <= 1.25;
+
+                  let facePenalty = 1.0;
+                  if (skinRatio > 0.20 && inFaceZone) {
+                    // Strong -40%..-52% penalty for center/upper-center face & eye close-ups
+                    facePenalty = Math.max(0.48, 0.60 - Math.min(0.12, (skinRatio - 0.20) * 0.45));
+                  } else if (skinRatio > 0.28) {
+                    // Moderate penalty for off-center close-up faces
+                    facePenalty = 0.62;
+                  } else if (inFaceZone) {
+                    // Mild de-emphasis of the central face zone so clothing/props/background details compete evenly
+                    facePenalty = 0.88;
+                  }
+
+                  const detailBase = activeRatio * 56 + Math.min(edgeDensity, 45) * 0.62;
+                  const score = detailBase * quadMult * colorMult * emptyPenalty * facePenalty;
+
+                  const cand = { x: cxPct, y: cyPct, score };
+                  // Strict disqualification from primary pool: >55% white/black OR <3/4 active quadrants OR monochrome
+                  if (emptyRatio > 0.55 || populatedQuads < 3 || occupiedBins <= 3) {
+                    fallbackCandidates.push(cand);
+                  } else {
+                    primaryCandidates.push(cand);
+                  }
                 }
               }
 
-              if (candidates.length === 0) {
-                // Entire frame has no detailed regions (dark transition / solid screen) -> reject frame!
+              const pool = primaryCandidates.length > 0 ? primaryCandidates : fallbackCandidates;
+              if (pool.length === 0) {
                 done({ corsAnalyzed: true, rejected: true, topPoints: [] });
                 return;
               }
 
-              candidates.sort((a, b) => b.score - a.score);
+              pool.sort((a, b) => b.score - a.score);
 
-              // Pick top 3 well-separated focal points
-              const top3 = [];
-              for (const c of candidates) {
-                const tooClose = top3.some((p) => Math.hypot(p.x - c.x, p.y - c.y) < 14);
-                if (!tooClose) top3.push(c);
-                if (top3.length >= 3) break;
+              // Select percentile band based on difficulty (avoid obvious top!)
+              let bandLow = 0.35;
+              let bandHigh = 0.75;
+              if (zoomScale <= 4) {
+                // Easy (3x): 25% - 65%
+                bandLow = 0.25;
+                bandHigh = 0.65;
+              } else if (zoomScale >= 10) {
+                // Hardcore (10x): 45% - 85%
+                bandLow = 0.45;
+                bandHigh = 0.85;
               }
-              if (top3.length === 0) top3.push(candidates[0]);
 
-              done({ corsAnalyzed: true, rejected: false, topPoints: top3 });
+              const n = pool.length;
+              const startIdx = Math.min(n - 1, Math.floor(n * bandLow));
+              const endIdx = Math.max(startIdx + 1, Math.min(n, Math.ceil(n * bandHigh)));
+              const band = pool.slice(startIdx, endIdx);
+
+              // Shuffle band so repeated plays pick varied secondary-detail windows
+              for (let i = band.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const tmp = band[i];
+                band[i] = band[j];
+                band[j] = tmp;
+              }
+
+              const minDist = Math.max(8, Math.round((100 / zoomScale) * 0.50));
+              const picked = [];
+              for (const c of band) {
+                const tooClose = picked.some((p) => Math.hypot(p.x - c.x, p.y - c.y) < minDist);
+                if (!tooClose) picked.push(c);
+                if (picked.length >= 5) break;
+              }
+              if (picked.length === 0) picked.push(band[0] || pool[0]);
+
+              done({ corsAnalyzed: true, rejected: false, topPoints: picked });
             } catch (_) {
-              // Tainted canvas (CORS blocked) -> fallback gracefully without breaking display
               done({ corsAnalyzed: false, rejected: false, topPoints: null });
             }
           };
@@ -2052,9 +2108,9 @@
         ru: {
           hudPoints: 'Очки',
           settingsBtn: 'Настройки',
-          heroBadge: `${TOTAL_ANIME_COUNT} АНИМЕ · ${TOTAL_FRAMES_COUNT} КАДРОВ · ZOOM X7/X10`,
+          heroBadge: `${TOTAL_ANIME_COUNT} АНИМЕ · ${TOTAL_FRAMES_COUNT} КАДРОВ · ZOOM 3× / 7× / 10×`,
           heroTitleHtml: 'Угадай аниме по <span class="bg-gradient-to-r from-[#E5C158] via-[#F4EFE6] to-[#D4AF37] bg-clip-text text-transparent">приближённому кадру</span>',
-          heroDesc: 'Без постеров и обложек: только горизонтальные HD-кадры из реальных серий (TVMaze, Kitsu, AniList, Jikan) и фильмов Studio Ghibli. Smart Focus сам находит самую детализированную область для зума 7× и 10×.',
+          heroDesc: '44 культовых аниме, 309 очищенных HD-кадров и умный фокус Smart Focus, который сам находит детали и персонажей.',
           checkBtn: 'Проверить',
           soloQuick: 'Соло (3 жизни)',
           duoQuick: 'Дуэль (до 5 побед)',
@@ -2088,15 +2144,29 @@
           duoOptTitle: 'Дуэль (2 игрока)',
           duoOptSub: 'До 5 побед по очереди',
           zoomLabel: 'Сложность, зум и таймер',
+          easyTitle: 'Легко',
+          easySub: '3× · 45с · 70 очк.',
           normalTitle: 'Нормальный',
-          normalSub: 'Зум 7× • 30 сек • 100 очк.',
+          normalSub: '7× · 30с · 100 очк.',
           hardcoreTitle: 'Хардкор',
-          hardcoreSub: 'Зум 10× • 15 сек • 150 очк.',
+          hardcoreSub: '10× · 15с · 150 очк.',
           filterLabel: 'Фильтр тайтлов',
           filterAllTitle: 'Все + фильмы',
           filterAllSub: `${TOTAL_ANIME_COUNT} тайтлов (${TOTAL_MOVIES_COUNT} Ghibli)`,
           filterSeriesTitle: 'Только сериалы',
           filterSeriesSub: `${TOTAL_SERIES_COUNT} аниме-сериалов`,
+          soundLabel: 'Звук',
+          soundOptOn: 'Вкл',
+          soundOptOff: 'Выкл',
+          footerInspired: 'Вдохновлено ',
+          footerSuggest: 'Предложить аниме: ',
+          summaryAllPool: (n) => `Все (${n})`,
+          summarySeriesPool: (n) => `Сериалы (${n})`,
+          playMainBtn: 'Начать игру',
+          hudStreakLabel: 'СТРИК',
+          easyTimeShort: '45с',
+          normalTimeShort: '30с',
+          hardcoreTimeShort: '15с',
           saveSettings: 'Сохранить и закрыть',
           advancedSectionTitle: 'Служебное · Диагностика базы',
           advancedSpoilerNote: 'Осторожно: внутри показаны миниатюры всех кадров из базы — возможны спойлеры к раундам.',
@@ -2112,6 +2182,7 @@
           catalogPillPrefix: 'Каталог:',
           modeSoloText: 'Соло (3 жизни)',
           modeDuoText: 'Дуэль (до 5 побед)',
+          zoomEasyLabel: 'Легко (3× • 45с)',
           zoomNormalLabel: 'Нормальный (7× • 30с)',
           zoomHardcoreLabel: 'Хардкор (10× • 15с)',
           filterSeriesText: (n) => `Только сериалы (${n})`,
@@ -2186,9 +2257,9 @@
         en: {
           hudPoints: 'Score',
           settingsBtn: 'Settings',
-          heroBadge: `${TOTAL_ANIME_COUNT} ANIME · ${TOTAL_FRAMES_COUNT} FRAMES · ZOOM X7/X10`,
+          heroBadge: `${TOTAL_ANIME_COUNT} ANIME · ${TOTAL_FRAMES_COUNT} FRAMES · ZOOM 3× / 7× / 10×`,
           heroTitleHtml: 'Guess the anime from a <span class="bg-gradient-to-r from-[#E5C158] via-[#F4EFE6] to-[#D4AF37] bg-clip-text text-transparent">zoomed-in frame</span>',
-          heroDesc: 'No posters or covers: strictly horizontal HD screenshots from real episodes (TVMaze, Kitsu, AniList, Jikan) and Studio Ghibli films. Smart Focus automatically locks onto detailed regions for 7× and 10× zoom.',
+          heroDesc: '44 iconic anime, 309 subtitle-free HD frames, and Smart Focus v2 that locks onto characters and rich details.',
           checkBtn: 'Inspect',
           soloQuick: 'Solo (3 Lives)',
           duoQuick: 'Duel (First to 5)',
@@ -2222,15 +2293,29 @@
           duoOptTitle: 'Duel (2 Players)',
           duoOptSub: 'First to 5 wins',
           zoomLabel: 'Difficulty, Zoom & Timer',
+          easyTitle: 'Easy',
+          easySub: '3× · 45s · 70 pts',
           normalTitle: 'Normal',
-          normalSub: '7× Zoom • 30s • 100 pts',
+          normalSub: '7× · 30s · 100 pts',
           hardcoreTitle: 'Hardcore',
-          hardcoreSub: '10× Zoom • 15s • 150 pts',
+          hardcoreSub: '10× · 15s · 150 pts',
           filterLabel: 'Title Filter',
           filterAllTitle: 'All + Movies',
           filterAllSub: `${TOTAL_ANIME_COUNT} titles (${TOTAL_MOVIES_COUNT} Ghibli)`,
           filterSeriesTitle: 'Series Only',
           filterSeriesSub: `${TOTAL_SERIES_COUNT} anime series`,
+          soundLabel: 'Sound',
+          soundOptOn: 'On',
+          soundOptOff: 'Off',
+          footerInspired: 'Inspired by ',
+          footerSuggest: 'Suggest an anime: ',
+          summaryAllPool: (n) => `All (${n})`,
+          summarySeriesPool: (n) => `Series (${n})`,
+          playMainBtn: 'Play',
+          hudStreakLabel: 'STREAK',
+          easyTimeShort: '45s',
+          normalTimeShort: '30s',
+          hardcoreTimeShort: '15s',
           saveSettings: 'Save & Close',
           advancedSectionTitle: 'Advanced · Frame Inspector',
           advancedSpoilerNote: 'Spoiler warning: displays thumbnails of all frames in the database.',
@@ -2246,6 +2331,7 @@
           catalogPillPrefix: 'Pool:',
           modeSoloText: 'Solo (3 Lives)',
           modeDuoText: 'Duel (First to 5)',
+          zoomEasyLabel: 'Easy (3× • 45s)',
           zoomNormalLabel: 'Normal (7× • 30s)',
           zoomHardcoreLabel: 'Hardcore (10× • 15s)',
           filterSeriesText: (n) => `Series Only (${n})`,
@@ -2381,10 +2467,13 @@
       }
 
       function getZoomConfig() {
-        if (state.zoomMode === 'hardcore') {
-          return { scale: 10.0, hintScale: 6.2, timeLimit: 15, basePoints: 150, label: t('zoomHardcoreLabel'), badge: '10×' };
+        if (state.zoomMode === 'easy') {
+          return { scale: 3.0, hintScale: 1.7, timeLimit: 45, basePoints: 70, label: t('zoomEasyLabel'), shortTitle: t('easyTitle'), badge: '3×' };
         }
-        return { scale: 7.0, hintScale: 4.2, timeLimit: 30, basePoints: 100, label: t('zoomNormalLabel'), badge: '7×' };
+        if (state.zoomMode === 'hardcore') {
+          return { scale: 10.0, hintScale: 6.2, timeLimit: 15, basePoints: 150, label: t('zoomHardcoreLabel'), shortTitle: t('hardcoreTitle'), badge: '10×' };
+        }
+        return { scale: 7.0, hintScale: 4.2, timeLimit: 30, basePoints: 100, label: t('zoomNormalLabel'), shortTitle: t('normalTitle'), badge: '7×' };
       }
 
       // =========================================================================
@@ -2402,6 +2491,7 @@
         hudBestRecord: document.getElementById('hudBestRecord'),
         headerStartRecord: document.getElementById('headerStartRecord'),
         headerBestVal: document.getElementById('headerBestVal'),
+        headerBestStreakVal: document.getElementById('headerBestStreakVal'),
         headerCenterStart: document.getElementById('headerCenterStart'),
         headerDbCount: document.getElementById('headerDbCount'),
         duoP1Slots: document.getElementById('duoP1Slots'),
@@ -2428,6 +2518,8 @@
         lightboxImg: document.getElementById('lightboxImg'),
         lightboxTitle: document.getElementById('lightboxTitle'),
         lightboxMeta: document.getElementById('lightboxMeta'),
+        settingsSummaryText: document.getElementById('settingsSummaryText'),
+        openSettingsSummaryBtn: document.getElementById('openSettingsSummaryBtn'),
         pillPlayers: document.getElementById('pillPlayers'),
         pillZoom: document.getElementById('pillZoom'),
         pillFilter: document.getElementById('pillFilter'),
@@ -2542,7 +2634,7 @@
           els.preloadStatus.textContent = t('dbPreload')(readyAnime, ANIME_DB.length, totalFrames);
         }
 
-        if (!els.dbModal.classList.contains('hidden')) {
+        if (els.dbModal.classList.contains('is-open')) {
           renderDbModalList(readyAnime, totalFrames, targetTotal);
         }
       }
@@ -2555,13 +2647,11 @@
         els.lightboxMeta.textContent = `${frame.source}${res}${cap}`;
         els.lightboxImg.src = frame.url;
         els.lightboxImg.alt = `${getPrimaryTitle(anime)} #${idx + 1}`;
-        els.frameLightbox.classList.remove('hidden');
-        els.frameLightbox.classList.add('flex');
+        els.frameLightbox.classList.add('is-open');
       }
 
       function closeFrameLightbox() {
-        els.frameLightbox.classList.add('hidden');
-        els.frameLightbox.classList.remove('flex');
+        els.frameLightbox.classList.remove('is-open');
       }
 
       function renderDbModalList(readyAnime, totalFrames, targetTotal) {
@@ -2683,20 +2773,20 @@
         if (heroTitle) heroTitle.innerHTML = t('heroTitleHtml');
 
         // Swap default player names seamlessly if untouched
-        const p1Val = (els.startP1Input.value || '').trim();
-        const p2Val = (els.startP2Input.value || '').trim();
+        const p1Val = ((els.startP1Input && els.startP1Input.value) || '').trim();
+        const p2Val = ((els.startP2Input && els.startP2Input.value) || '').trim();
         if (p1Val === 'Игрок 1' || p1Val === 'Player 1' || !p1Val) {
-          els.startP1Input.value = t('defaultP1');
-          els.modalP1Input.value = t('defaultP1');
+          if (els.startP1Input) els.startP1Input.value = t('defaultP1');
+          if (els.modalP1Input) els.modalP1Input.value = t('defaultP1');
         }
         if (p2Val === 'Игрок 2' || p2Val === 'Player 2' || !p2Val) {
-          els.startP2Input.value = t('defaultP2');
-          els.modalP2Input.value = t('defaultP2');
+          if (els.startP2Input) els.startP2Input.value = t('defaultP2');
+          if (els.modalP2Input) els.modalP2Input.value = t('defaultP2');
         }
-        els.startP1Input.placeholder = t('defaultP1');
-        els.startP2Input.placeholder = t('defaultP2');
-        els.modalP1Input.placeholder = t('defaultP1');
-        els.modalP2Input.placeholder = t('defaultP2');
+        if (els.startP1Input) els.startP1Input.placeholder = t('defaultP1');
+        if (els.startP2Input) els.startP2Input.placeholder = t('defaultP2');
+        if (els.modalP1Input) els.modalP1Input.placeholder = t('defaultP1');
+        if (els.modalP2Input) els.modalP2Input.placeholder = t('defaultP2');
         syncPlayerNames('start');
 
         els.resP1Crown.textContent = t('winnerCrown');
@@ -2738,44 +2828,53 @@
       }
 
       function syncPlayerNames(source) {
-        if (source === 'start') {
+        if (source === 'start' && els.startP1Input && els.startP2Input) {
           state.playerNames[0] = (els.startP1Input.value || '').trim() || t('defaultP1');
           state.playerNames[1] = (els.startP2Input.value || '').trim() || t('defaultP2');
-          els.modalP1Input.value = els.startP1Input.value;
-          els.modalP2Input.value = els.startP2Input.value;
-        } else if (source === 'modal') {
+          if (els.modalP1Input) els.modalP1Input.value = els.startP1Input.value;
+          if (els.modalP2Input) els.modalP2Input.value = els.startP2Input.value;
+        } else if (source === 'modal' && els.modalP1Input && els.modalP2Input) {
           state.playerNames[0] = (els.modalP1Input.value || '').trim() || t('defaultP1');
           state.playerNames[1] = (els.modalP2Input.value || '').trim() || t('defaultP2');
-          els.startP1Input.value = els.modalP1Input.value;
-          els.startP2Input.value = els.modalP2Input.value;
+          if (els.startP1Input) els.startP1Input.value = els.modalP1Input.value;
+          if (els.startP2Input) els.startP2Input.value = els.modalP2Input.value;
         }
-        els.duoP1Name.textContent = state.playerNames[0];
-        els.duoP2Name.textContent = state.playerNames[1];
+        if (els.duoP1Name) els.duoP1Name.textContent = state.playerNames[0];
+        if (els.duoP2Name) els.duoP2Name.textContent = state.playerNames[1];
+      }
+
+      function syncSoundUI() {
+        if (els.soundOnIcon) els.soundOnIcon.classList.toggle('hidden', !sfx.enabled);
+        if (els.soundOffIcon) els.soundOffIcon.classList.toggle('hidden', sfx.enabled);
+        document.querySelectorAll('.sound-opt').forEach((btn) => {
+          const wantOn = btn.getAttribute('data-sound-opt') === 'on';
+          const active = (wantOn === sfx.enabled);
+          btn.classList.toggle('seg-active', active);
+          btn.classList.toggle('seg-inactive', !active);
+        });
       }
 
       function syncSettingsUI() {
         const z = getZoomConfig();
         const poolCount = getFilteredPool().length;
         const isDuo = state.playerMode === 'duo';
-        const filterText = state.contentFilter === 'series'
-          ? t('filterSeriesText')(poolCount)
-          : t('filterAllText')(poolCount);
-        const modeText = isDuo ? t('modeDuoText') : t('modeSoloText');
-
-        els.headerModeBadge.textContent = `${z.badge}${isDuo ? ' • 2P' : ''}`;
-        els.pillPlayers.innerHTML = `<span class="h-2 w-2 rounded-full bg-emerald-400"></span>${t('modePillPrefix')} <strong class="text-emerald-300">${modeText}</strong>`;
-        els.pillZoom.innerHTML = `<span class="h-2 w-2 rounded-full bg-cyan-400"></span>${t('zoomPillPrefix')} <strong class="text-cyan-300">${z.label}</strong>`;
-        els.pillFilter.innerHTML = `<span class="h-2 w-2 rounded-full bg-violet-400"></span>${t('catalogPillPrefix')} <strong class="text-violet-300">${filterText}</strong>`;
         const ansLabel = state.answerMode === 'typing' ? t('answerTypingShort') : t('answerChoicesShort');
-        els.pillAnswerMode.innerHTML = `<span class="h-2 w-2 rounded-full bg-amber-400"></span>${t('answerPillPrefix')} <strong class="text-amber-300">${ansLabel}</strong>`;
-        const rec = loadBestSoloRecord(state.answerMode);
-        els.pillBestRecordText.textContent = t('bestRecordText')(rec.score, rec.correct);
-        els.pillBestRecord.classList.toggle('hidden', isDuo);
-        if (els.headerBestVal) els.headerBestVal.textContent = String(rec.score);
-        if (els.headerDbCount) els.headerDbCount.textContent = String(TOTAL_ANIME_COUNT);
+        const poolSummary = state.contentFilter === 'series'
+          ? t('summarySeriesPool')(poolCount)
+          : t('summaryAllPool')(poolCount);
 
-        els.duoNamesStartBox.classList.toggle('hidden', !isDuo);
-        els.duoNamesModalBox.classList.toggle('hidden', !isDuo);
+        if (els.headerModeBadge) els.headerModeBadge.textContent = `${z.badge}${isDuo ? ' • 2P' : ''}`;
+        if (els.settingsSummaryText) {
+          els.settingsSummaryText.textContent = `${z.shortTitle} ${z.badge} · ${ansLabel} · ${poolSummary}`;
+        }
+
+        const rec = loadDifficultyStats(state.zoomMode);
+        if (els.headerBestVal) els.headerBestVal.textContent = String(rec.bestScore);
+        if (els.headerBestStreakVal) els.headerBestStreakVal.textContent = String(rec.bestStreak);
+        if (els.hudBestRecord) els.hudBestRecord.textContent = String(rec.bestScore);
+
+        if (els.duoNamesStartBox) els.duoNamesStartBox.classList.toggle('hidden', !isDuo);
+        if (els.duoNamesModalBox) els.duoNamesModalBox.classList.toggle('hidden', !isDuo);
 
         document.querySelectorAll('.setting-opt').forEach((btn) => {
           const key = btn.getAttribute('data-setting');
@@ -2789,6 +2888,7 @@
             btn.classList.add('seg-inactive');
           }
         });
+        syncSoundUI();
       }
 
       function stopRoundTimer() {
@@ -2891,10 +2991,12 @@
         els.hudLives.innerHTML = heartsHtml;
         els.hudScore.textContent = String(state.score);
         els.hudStreak.textContent = `🔥 x${state.streak}`;
-        const bestRec = loadBestSoloRecord(state.answerMode);
-        const displayBest = String(Math.max(bestRec.score, state.score));
+        const bestRec = loadDifficultyStats(state.zoomMode);
+        const displayBest = String(Math.max(bestRec.bestScore, state.score));
+        const displayStreak = String(Math.max(bestRec.bestStreak, state.bestStreak));
         if (els.hudBestRecord) els.hudBestRecord.textContent = displayBest;
-        if (els.headerBestVal) els.headerBestVal.textContent = String(bestRec.score);
+        if (els.headerBestVal) els.headerBestVal.textContent = displayBest;
+        if (els.headerBestStreakVal) els.headerBestStreakVal.textContent = displayStreak;
 
         if (state.playerMode === 'duo') {
           els.duoP1Name.textContent = state.playerNames[0];
@@ -2957,27 +3059,23 @@
       function openSettingsModal() {
         sfx.playClick();
         syncSettingsUI();
-        els.settingsModal.classList.remove('hidden');
-        els.settingsModal.classList.add('flex');
+        els.settingsModal.classList.add('is-open');
       }
 
       function closeSettingsModal() {
         sfx.playClick();
-        els.settingsModal.classList.add('hidden');
-        els.settingsModal.classList.remove('flex');
+        els.settingsModal.classList.remove('is-open');
       }
 
       function openDbModal() {
         sfx.playClick();
-        els.dbModal.classList.remove('hidden');
-        els.dbModal.classList.add('flex');
+        els.dbModal.classList.add('is-open');
         updateDbStatusUI();
       }
 
       function closeDbModal() {
         sfx.playClick();
-        els.dbModal.classList.add('hidden');
-        els.dbModal.classList.remove('flex');
+        els.dbModal.classList.remove('is-open');
       }
 
       // =========================================================================
@@ -3077,7 +3175,7 @@
 
       async function resolveSmartFocusForFrame(frame, zoomScale) {
         // Use cached top-3 points if already analyzed for this scale
-        const cacheKey = zoomScale >= 10 ? 'focus10' : 'focus7';
+        const cacheKey = zoomScale >= 10 ? 'focusV3_10' : (zoomScale <= 4 ? 'focusV3_3' : 'focusV3_7');
         let points = frame[cacheKey];
 
         if (!points && frame.corsAnalyzed !== false) {
@@ -3260,32 +3358,62 @@
         preloadUpcoming(state.roundIndex);
       }
 
-      function getBestRecordKey(answerMode) {
-        return answerMode === 'typing' ? 'zerozoom_best_solo_typing' : 'zerozoom_best_solo_choices';
+      function normalizeDifficultyKey(zoomMode = state.zoomMode) {
+        return (zoomMode === 'easy' || zoomMode === 'hardcore') ? zoomMode : 'normal';
       }
 
-      function loadBestSoloRecord(answerMode) {
+      function getBestRecordKey(zoomMode = state.zoomMode) {
+        return `zerozoom_stats_${normalizeDifficultyKey(zoomMode)}`;
+      }
+
+      function loadDifficultyStats(zoomMode = state.zoomMode) {
+        const diff = normalizeDifficultyKey(zoomMode);
         try {
-          const raw = localStorage.getItem(getBestRecordKey(answerMode));
+          let raw = localStorage.getItem(getBestRecordKey(diff));
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed && typeof parsed.score === 'number') {
-              return { score: parsed.score, correct: parsed.correct || 0 };
+            if (parsed && typeof parsed === 'object') {
+              return {
+                bestScore: Number(parsed.bestScore ?? parsed.score ?? 0) || 0,
+                bestStreak: Number(parsed.bestStreak ?? 0) || 0,
+                correct: Number(parsed.correct ?? 0) || 0
+              };
+            }
+          }
+          // One-time migration from legacy keys for Normal difficulty
+          if (diff === 'normal') {
+            let bestLegacy = 0;
+            for (const lk of ['zerozoom_best_solo_normal_choices', 'zerozoom_best_solo_normal_typing', 'zerozoom_best_solo_choices', 'zerozoom_best_solo_typing']) {
+              const lraw = localStorage.getItem(lk);
+              if (lraw) {
+                const lp = JSON.parse(lraw);
+                if (lp && typeof lp.score === 'number' && lp.score > bestLegacy) bestLegacy = lp.score;
+              }
+            }
+            if (bestLegacy > 0) {
+              return { bestScore: bestLegacy, bestStreak: 0, correct: 0 };
             }
           }
         } catch (_) {}
-        return { score: 0, correct: 0 };
+        return { bestScore: 0, bestStreak: 0, correct: 0 };
       }
 
-      function saveBestSoloRecord(answerMode, score, correct) {
-        const prev = loadBestSoloRecord(answerMode);
-        if (score > prev.score || (score === prev.score && correct > prev.correct)) {
+      function saveDifficultyStats(zoomMode, score, bestStreak, correct = 0) {
+        const diff = normalizeDifficultyKey(zoomMode);
+        const prev = loadDifficultyStats(diff);
+        const isNewScore = score > prev.bestScore;
+        const isNewStreak = bestStreak > prev.bestStreak;
+        if (isNewScore || isNewStreak) {
+          const next = {
+            bestScore: Math.max(prev.bestScore, score),
+            bestStreak: Math.max(prev.bestStreak, bestStreak),
+            correct: isNewScore ? correct : prev.correct
+          };
           try {
-            localStorage.setItem(getBestRecordKey(answerMode), JSON.stringify({ score, correct }));
+            localStorage.setItem(getBestRecordKey(diff), JSON.stringify(next));
           } catch (_) {}
-          return true;
         }
-        return false;
+        return isNewScore;
       }
 
       function hideAutocomplete() {
@@ -3407,6 +3535,9 @@
 
           state.score += earned;
           activePlayer.score += earned;
+          if (state.playerMode === 'solo') {
+            saveDifficultyStats(state.zoomMode, state.score, state.bestStreak, state.correctCount);
+          }
           sfx.playCorrect(streakForBonus);
         } else {
           state.streak = 0;
@@ -3727,7 +3858,7 @@
             headline = t('soloSolid');
           }
 
-          const isNewBest = saveBestSoloRecord(state.answerMode, state.score, state.correctCount);
+          const isNewBest = saveDifficultyStats(state.zoomMode, state.score, state.bestStreak, state.correctCount);
           syncSettingsUI();
           els.resultRankBadge.textContent = isNewBest ? `${rank} • ${t('newRecordBadge')}` : rank;
           els.resultHeadline.textContent = headline;
@@ -3769,8 +3900,7 @@
       // 10. EVENT LISTENERS & KEYBOARD SHORTCUTS
       // =========================================================================
       document.getElementById('startGameBtn').addEventListener('click', () => {
-        state.playerMode = 'solo';
-        syncSettingsUI();
+        if (state.playerMode === 'duo') syncPlayerNames('start');
         startGame();
       });
       document.getElementById('playAgainBtn').addEventListener('click', startGame);
@@ -3831,17 +3961,21 @@
         runBackgroundDbIndexer();
       });
 
-      document.getElementById('langToggleBtn').addEventListener('click', () => {
-        sfx.playClick();
-        state.lang = state.lang === 'ru' ? 'en' : 'ru';
-        try { localStorage.setItem('zerozoom_lang', state.lang); } catch (_) {}
-        applyLanguage();
-      });
+      const langToggleBtnEl = document.getElementById('langToggleBtn');
+      if (langToggleBtnEl) {
+        langToggleBtnEl.addEventListener('click', () => {
+          sfx.playClick();
+          state.lang = state.lang === 'ru' ? 'en' : 'ru';
+          try { localStorage.setItem('zerozoom_lang', state.lang); } catch (_) {}
+          applyLanguage();
+        });
+      }
 
-      els.startP1Input.addEventListener('input', () => syncPlayerNames('start'));
-      els.startP2Input.addEventListener('input', () => syncPlayerNames('start'));
-      els.modalP1Input.addEventListener('input', () => syncPlayerNames('modal'));
-      els.modalP2Input.addEventListener('input', () => syncPlayerNames('modal'));
+      if (els.openSettingsSummaryBtn) els.openSettingsSummaryBtn.addEventListener('click', openSettingsModal);
+      if (els.startP1Input) els.startP1Input.addEventListener('input', () => syncPlayerNames('start'));
+      if (els.startP2Input) els.startP2Input.addEventListener('input', () => syncPlayerNames('start'));
+      if (els.modalP1Input) els.modalP1Input.addEventListener('input', () => syncPlayerNames('modal'));
+      if (els.modalP2Input) els.modalP2Input.addEventListener('input', () => syncPlayerNames('modal'));
 
       document.querySelectorAll('.setting-opt').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -3858,10 +3992,9 @@
         });
       });
 
-      document.getElementById('soundToggleBtn').addEventListener('click', () => {
-        sfx.enabled = !sfx.enabled;
-        els.soundOnIcon.classList.toggle('hidden', !sfx.enabled);
-        els.soundOffIcon.classList.toggle('hidden', sfx.enabled);
+      function setSoundEnabled(enabled) {
+        sfx.enabled = !!enabled;
+        syncSoundUI();
         if (sfx.enabled) {
           sfx.playClick();
           showToast(t('soundOn'));
@@ -3869,6 +4002,18 @@
           sfx.stopTimerAudio();
           showToast(t('soundOff'));
         }
+      }
+
+      const soundToggleBtnEl = document.getElementById('soundToggleBtn');
+      if (soundToggleBtnEl) {
+        soundToggleBtnEl.addEventListener('click', () => {
+          setSoundEnabled(!sfx.enabled);
+        });
+      }
+      document.querySelectorAll('.sound-opt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setSoundEnabled(btn.getAttribute('data-sound-opt') === 'on');
+        });
       });
 
       els.hintBtn.addEventListener('click', useZoomHint);
@@ -3940,15 +4085,15 @@
           return;
         }
 
-        if (!els.frameLightbox.classList.contains('hidden')) {
+        if (els.frameLightbox.classList.contains('is-open')) {
           if (e.key === 'Escape') closeFrameLightbox();
           return;
         }
-        if (!els.dbModal.classList.contains('hidden')) {
+        if (els.dbModal.classList.contains('is-open')) {
           if (e.key === 'Escape') closeDbModal();
           return;
         }
-        if (!els.settingsModal.classList.contains('hidden')) {
+        if (els.settingsModal.classList.contains('is-open')) {
           if (e.key === 'Escape') closeSettingsModal();
           return;
         }
